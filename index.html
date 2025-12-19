@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ambulance.com - Emergency Response, Delivered</title>
+    <base href="/">
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" xintegrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        /* Custom styles for smooth scrolling and clean look */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .main-section {
+            display: none;
+            min-height: calc(100vh - 80px); /* Adjust height for content below header */
+        }
+        .active-link {
+            border-bottom: 2px solid #dc2626; /* red-600 */
+        }
+        /* Style for the fixed header */
+        header {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Header / Navigation -->
+    <header class="bg-white sticky top-0 z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <a href="#Home" class="flex items-center space-x-2 logo-link">
+                    <i class="fas fa-heartbeat text-red-600 text-3xl"></i>
+                    <span class="text-2xl font-extrabold text-gray-800">AMBULANCE.<span class="text-red-600">COM</span></span>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex space-x-8 items-center" id="desktop-nav">
+                    <a href="#Services" class="nav-link text-lg font-medium text-gray-600 hover:text-red-600 transition duration-300">Services</a>
+                    <a href="#About" class="nav-link text-lg font-medium text-gray-600 hover:text-red-600 transition duration-300">About</a>
+                    <a href="#Contact" class="nav-link text-lg font-medium text-gray-600 hover:text-red-600 transition duration-300">Contact</a>
+                    <a href="#HealthTutor" class="nav-link text-lg font-medium text-gray-600 hover:text-red-600 transition duration-300">AI Health Tutor</a>
+                    <button id="emergency-btn-desktop" class="ml-6 py-2 px-5 bg-yellow-500 text-gray-900 font-semibold rounded-full hover:bg-yellow-600 transition" onclick="triggerSOS()">
+                        SOS <i class="fas fa-bell ml-1"></i>
+                    </button>
+                    <button id="login-btn" class="ml-4 py-2 px-4 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition" onclick="showLoginModal()">
+                        Login
+                    </button>
+                </nav>
+
+                <!-- Mobile Menu Button -->
+                <div class="flex items-center md:hidden">
+                    <!-- Mobile Call Button (Red, CTA) -->
+                    <button onclick="window.location.href = 'tel:1800-262852623'" class="py-2 px-4 text-sm font-extrabold text-white bg-red-600 hover:bg-red-700 rounded-xl shadow-md">
+                        CALL <i class="fas fa-phone-alt ml-1"></i>
+                    </button>
+                    <button id="mobile-menu-toggle" class="p-2 ml-4 rounded-lg text-gray-700 hover:bg-gray-100 focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Content -->
+        <div id="mobile-menu" class="md:hidden max-h-0 opacity-0 overflow-hidden transition-all duration-300">
+            <a href="#Services" class="nav-link block py-3 px-6 text-gray-700 hover:bg-red-50 hover:text-red-600 font-medium border-b border-gray-100" onclick="hideMobileMenu()">Services</a>
+            <a href="#About" class="nav-link block py-3 px-6 text-gray-700 hover:bg-red-50 hover:text-red-600 font-medium border-b border-gray-100" onclick="hideMobileMenu()">About</a>
+            <a href="#Contact" class="nav-link block py-3 px-6 text-gray-700 hover:bg-red-50 hover:text-red-600 font-medium border-b border-gray-100" onclick="hideMobileMenu()">Contact</a>
+            <a href="#HealthTutor" class="nav-link block py-3 px-6 text-gray-700 hover:bg-red-50 hover:text-red-600 font-medium border-b border-gray-100" onclick="hideMobileMenu()">AI Health Tutor</a>
+            <button onclick="triggerSOS(); hideMobileMenu();" class="w-full text-left py-3 px-6 bg-yellow-50 text-yellow-600 font-bold hover:bg-yellow-100">
+                SOS Emergency
+            </button>
+            <button onclick="showLoginModal(); hideMobileMenu();" class="w-full text-left py-3 px-6 bg-blue-50 text-blue-600 font-bold hover:bg-blue-100">
+                Login
+            </button>
+        </div>
+    </header>
+
+    <main id="app-main">
+
+        <!-- User ID & App ID Display -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+             <div class="text-center text-sm text-gray-500 mb-4 p-3 bg-white rounded-lg shadow-inner">
+                Current User ID: <span id="user-id-display" class="font-mono text-xs text-red-600">N/A (Initializing)</span>
+                <span class='ml-4'>App ID: <span id="app-id-display" class="font-mono text-xs text-blue-600">N/A (Initializing)</span></span>
+            </div>
+        </div>
+        
+        <!-- ============================================== -->
+        <!-- 1. HOME SECTION -->
+        <!-- ============================================== -->
+        <section id="Home" class="main-section active">
+            <!-- Hero Section -->
+            <div class="bg-gray-900 text-white py-24 md:py-40 relative overflow-hidden">
+                <div class="absolute inset-0 bg-cover bg-center opacity-20" style="background-image: url('https://placehold.co/1920x1080/000000/ffffff?text=Ambulance+City+Night');"></div>
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                    <div class="md:w-3/4 lg:w-2/3">
+                        <h1 class="text-5xl md:text-7xl font-extrabold leading-tight">
+                            <i class="fas fa-exclamation-triangle text-red-600 mr-3"></i>
+                            Emergency Response, <span class="text-red-600">Delivered.</span>
+                        </h1>
+                        <p class="mt-6 text-xl text-gray-300">
+                            When every second counts, count on us. 24/7 dedicated medical teams and rapid dispatch for immediate care.
+                        </p>
+                        <div class="mt-10 flex flex-col sm:flex-row gap-4">
+                            <!-- CTA: Emergency Call -->
+                            <button onclick="window.location.href = 'tel:1800-262852623'" class="w-auto py-4 px-8 text-xl flex items-center justify-center font-extrabold text-white bg-red-600 hover:bg-red-700 rounded-xl transition duration-300 transform hover:scale-[1.02] shadow-lg shadow-red-500/50 uppercase tracking-wider">
+                                <i class="fas fa-phone-alt mr-3 text-2xl"></i> CALL 1800-AMBULANCE
+                            </button>
+                            <!-- CTA: Online Booking -->
+                            <button onclick="showSection('Contact')" class="py-4 px-8 text-xl flex items-center justify-center font-semibold text-gray-100 bg-blue-600 hover:bg-blue-700 rounded-xl transition duration-300 transform hover:scale-[1.02]">
+                                <i class="fas fa-calendar-check mr-3"></i> Online Booking
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Features Section -->
+            <div class="py-20 bg-gray-50">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-4xl font-bold text-center text-gray-900 mb-12">Why Choose Our Rapid Response</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                        <div class="p-6 bg-white rounded-2xl shadow-xl border-t-4 border-red-600 transition duration-500 hover:shadow-2xl hover:scale-[1.01]">
+                            <div class="text-4xl w-14 h-14 flex items-center justify-center rounded-full mb-4 bg-red-100 text-red-600"><i class="fas fa-clock"></i></div>
+                            <h3 class="text-xl font-semibold text-gray-900">24/7 Emergency</h3>
+                            <p class="mt-2 text-gray-600">Our call center and fleet operate around the clock, 365 days a year. Instant dispatch guaranteed.</p>
+                        </div>
+                        <div class="p-6 bg-white rounded-2xl shadow-xl border-t-4 border-blue-600 transition duration-500 hover:shadow-2xl hover:scale-[1.01]">
+                            <div class="text-4xl w-14 h-14 flex items-center justify-center rounded-full mb-4 bg-blue-100 text-blue-600"><i class="fas fa-medkit"></i></div>
+                            <h3 class="text-xl font-semibold text-gray-900">ALS & BLS Certified</h3>
+                            <p class="mt-2 text-gray-600">Comprehensive life support options: Advanced (ALS) for critical care and Basic (BLS) for stable transport.</p>
+                        </div>
+                        <div class="p-6 bg-white rounded-2xl shadow-xl border-t-4 border-yellow-500 transition duration-500 hover:shadow-2xl hover:scale-[1.01]">
+                            <div class="text-4xl w-14 h-14 flex items-center justify-center rounded-full mb-4 bg-yellow-100 text-yellow-600"><i class="fas fa-user-shield"></i></div>
+                            <h3 class="text-xl font-semibold text-gray-900">Trained Medics</h3>
+                            <p class="mt-2 text-gray-600">All personnel are certified paramedics and EMTs, trained in pre-hospital emergency management.</p>
+                        </div>
+                        <div class="p-6 bg-white rounded-2xl shadow-xl border-t-4 border-green-600 transition duration-500 hover:shadow-2xl hover:scale-[1.01]">
+                            <div class="text-4xl w-14 h-14 flex items-center justify-center rounded-full mb-4 bg-green-100 text-green-600"><i class="fas fa-car-battery"></i></div>
+                            <h3 class="text-xl font-semibold text-gray-900">Advanced Equipment</h3>
+                            <p class="mt-2 text-gray-600">Fleet equipped with state-of-the-art monitors, ventilators, and resuscitation devices.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Integrated Features -->
+            <div class="py-20 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-4xl font-bold text-center text-gray-900 mb-12">Integrated Features</h2>
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <div class="p-6 bg-white rounded-2xl shadow-xl border-t-4 border-blue-600 transition duration-500 hover:shadow-2xl hover:scale-[1.01]">
+                            <div class="text-4xl w-14 h-14 flex items-center justify-center rounded-full mb-4 bg-blue-100 text-blue-600"><i class="fas fa-calendar-alt"></i></div>
+                            <h3 class="text-xl font-semibold text-gray-900">Online Booking</h3>
+                            <p class="mt-2 text-gray-600">Schedule non-emergency transport quickly and easily through our secure online portal.</p>
+                        </div>
+                        <div class="p-6 bg-white rounded-2xl shadow-xl border-t-4 border-green-600 transition duration-500 hover:shadow-2xl hover:scale-[1.01]">
+                            <div class="text-4xl w-14 h-14 flex items-center justify-center rounded-full mb-4 bg-green-100 text-green-600"><i class="fas fa-credit-card"></i></div>
+                            <h3 class="text-xl font-semibold text-gray-900">Easy Payments</h3>
+                            <p class="mt-2 text-gray-600">Multiple secure payment options, including online and cashless transactions.</p>
+                        </div>
+                        <div class="p-6 bg-white rounded-2xl shadow-xl border-t-4 border-red-600 transition duration-500 hover:shadow-2xl hover:scale-[1.01]">
+                            <div class="text-4xl w-14 h-14 flex items-center justify-center rounded-full mb-4 bg-red-100 text-red-600"><i class="fas fa-book-open"></i></div>
+                            <h3 class="text-xl font-semibold text-gray-900">Health Blog</h3>
+                            <p class="mt-2 text-gray-600">Access informative articles on first aid, emergency preparedness, and general health tips.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- 2. SERVICES SECTION -->
+        <!-- ============================================== -->
+        <section id="Services" class="main-section">
+            <div class="py-20 bg-gray-50">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-5xl font-extrabold text-gray-900 text-center mb-4">Our Comprehensive Services</h2>
+                    <p class="text-xl text-center text-gray-600 mb-12">Tailored medical transport and support for every need.</p>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                        
+                        <div class="p-8 bg-white rounded-2xl shadow-xl border-l-4 border-red-600">
+                            <i class="fas fa-ambulance text-6xl text-red-600 mb-4"></i>
+                            <h3 class="text-3xl font-bold text-gray-900">Emergency Transport (ALS/BLS)</h3>
+                            <p class="mt-4 text-gray-600">Immediate dispatch for critical incidents, heart attacks, severe trauma, and life-threatening conditions. Our ALS units carry defibrillators, IV medications, and advanced airway management tools.</p>
+                            <button onclick="window.location.href = 'tel:1800-262852623'" class="mt-6 py-3 px-6 text-lg flex items-center font-extrabold text-white bg-red-600 hover:bg-red-700 rounded-xl transition">
+                                CALL EMERGENCY <i class="fas fa-phone-alt ml-2"></i>
+                            </button>
+                        </div>
+
+                        <div class="p-8 bg-white rounded-2xl shadow-xl border-l-4 border-blue-600">
+                            <i class="fas fa-hospital-user text-6xl text-blue-600 mb-4"></i>
+                            <h3 class="text-3xl font-bold text-gray-900">Non-Emergency Transport</h3>
+                            <p class="mt-4 text-gray-600">Pre-scheduled transport for hospital admissions/discharges, inter-facility transfers, and routine appointments. We offer comfort and continuity of care for stable patients.</p>
+                            <button onclick="showSection('Contact')" class="mt-6 py-3 px-6 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 transition">Book Non-Emergency</button>
+                        </div>
+                        
+                        <div class="p-8 bg-white rounded-2xl shadow-xl border-l-4 border-yellow-500">
+                            <i class="fas fa-users-medical text-6xl text-yellow-500 mb-4"></i>
+                            <h3 class="text-3xl font-bold text-gray-900">Event Medical Coverage</h3>
+                            <p class="mt-4 text-gray-600">Providing on-site medical staff and ambulance standby for sports events, concerts, corporate gatherings, and large public assemblies, ensuring immediate response for attendees.</p>
+                            <button onclick="showSection('Contact')" class="mt-6 py-3 px-6 bg-yellow-500 text-gray-900 font-semibold rounded-xl hover:bg-yellow-600 transition">Get a Quote</button>
+                        </div>
+
+                        <div class="p-8 bg-white rounded-2xl shadow-xl border-l-4 border-green-600">
+                            <i class="fas fa-graduation-cap text-6xl text-green-600 mb-4"></i>
+                            <h3 class="text-3xl font-bold text-gray-900">First Aid & CPR Training</h3>
+                            <p class="mt-4 text-gray-600">Certified training courses for corporations and individuals, including Basic Life Support (BLS), CPR, and standard First Aid certification programs.</p>
+                            <button onclick="showSection('Contact')" class="mt-6 py-3 px-6 bg-green-600 text-white font-semibold rounded-xl hover:bg-green-700 transition">View Courses</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- 3. ABOUT SECTION -->
+        <!-- ============================================== -->
+        <section id="About" class="main-section">
+            <div class="py-20 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    
+                    <h2 class="text-5xl font-extrabold text-gray-900 text-center mb-16">The LifeCare Story</h2>
+
+                    <!-- Story & Mission -->
+                    <div class="grid md:grid-cols-2 gap-12 items-center mb-20">
+                        <div class="order-2 md:order-1">
+                            <h3 class="text-3xl font-bold text-red-600 mb-4">Our Mission: Saving Lives, One Ride at a Time</h3>
+                            <p class="text-lg text-gray-600 mb-4">
+                                Founded by a group of veteran paramedics, LifeCare was built on the principle that exceptional emergency medical care should be immediate, compassionate, and accessible to everyone. We don't just transport patients; we extend the hospital into the field.
+                            </p>
+                            <p class="text-lg text-gray-600 border-l-4 border-blue-600 pl-4 italic font-medium">
+                                "To provide the highest standard of pre-hospital care with unwavering professionalism and empathy."
+                            </p>
+                        </div>
+                        <div class="order-1 md:order-2">
+                            <img src="https://placehold.co/600x400/1e3a8a/ffffff?text=Our+Founders" alt="Team Picture" class="rounded-2xl shadow-2xl w-full" onerror="this.onerror=null;this.src='https://placehold.co/600x400/1e3a8a/ffffff?text=Our+Team+Picture';" />
+                        </div>
+                    </div>
+
+                    <!-- Team Section -->
+                    <div class="text-center mb-16">
+                        <h3 class="text-4xl font-bold text-gray-900 mb-8">Meet Our Dedicated Team</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                            <div class="p-4 bg-gray-50 rounded-xl shadow-md">
+                                <img src="https://placehold.co/150x150/dc2626/ffffff?text=Dr.+A" alt="Team Member" class="rounded-full mx-auto mb-3" onerror="this.onerror=null;this.src='https://placehold.co/150x150/dc2626/ffffff?text=Dr.+A';" />
+                                <p class="font-semibold text-gray-900">Dr. A. Sharma</p>
+                                <p class="text-sm text-red-600">Chief Medical Director</p>
+                            </div>
+                            <div class="p-4 bg-gray-50 rounded-xl shadow-md">
+                                <img src="https://placehold.co/150x150/2563eb/ffffff?text=J.+Singh" alt="Team Member" class="rounded-full mx-auto mb-3" onerror="this.onerror=null;this.src='https://placehold.co/150x150/2563eb/ffffff?text=J.+Singh';" />
+                                <p class="font-semibold text-gray-900">J. Singh</p>
+                                <p class="text-sm text-blue-600">Lead Paramedic</p>
+                            </div>
+                            <div class="p-4 bg-gray-50 rounded-xl shadow-md">
+                                <img src="https://placehold.co/150x150/f59e0b/ffffff?text=K.+Verma" alt="Team Member" class="rounded-full mx-auto mb-3" onerror="this.onerror=null;this.src='https://placehold.co/150x150/f59e0b/ffffff?text=K.+Verma';" />
+                                <p class="font-semibold text-gray-900">K. Verma</p>
+                                <p class="text-sm text-yellow-600">Dispatch Manager</p>
+                            </div>
+                            <div class="p-4 bg-gray-50 rounded-xl shadow-md">
+                                <img src="https://placehold.co/150x150/10b981/ffffff?text=L.+Khan" alt="Team Member" class="rounded-full mx-auto mb-3" onerror="this.onerror=null;this.src='https://placehold.co/150x150/10b981/ffffff?text=L.+Khan';" />
+                                <p class="font-semibold text-gray-900">L. Khan</p>
+                                <p class="text-sm text-green-600">Training Coordinator</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Testimonials (Firestore Powered) -->
+                    <div>
+                        <h3 class="text-4xl font-bold text-center text-gray-900 mb-8">What Our Community Says (Live from Database)</h3>
+                        <div id="testimonials-container" class="grid md:grid-cols-3 gap-8">
+                            <!-- Testimonials will be injected here by JavaScript -->
+                            <div class="md:col-span-3 text-center py-10 text-gray-500">
+                                <i class="fas fa-sync-alt fa-spin text-2xl mr-3"></i> Loading Testimonials...
+                            </div>
+                        </div>
+                        <div class="text-center mt-6">
+                            <button onclick="seedDatabaseIfEmpty(this)" id="seed-db-btn" class="py-2 px-6 bg-indigo-500 text-white font-semibold rounded-lg hover:bg-indigo-600 transition disabled:bg-gray-400">
+                                <i class="fas fa-database mr-2"></i> Initialize Testimonials/Bookings (If Empty)
+                            </button>
+                            <p id="seed-db-status" class="mt-2 text-sm text-gray-500"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- 4. CONTACT SECTION -->
+        <!-- ============================================== -->
+        <section id="Contact" class="main-section">
+            <div class="py-20 bg-gray-100">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-5xl font-extrabold text-gray-900 text-center mb-12">Get In Touch</h2>
+                    
+                    <div class="grid md:grid-cols-3 gap-12">
+                        
+                        <!-- Contact Info -->
+                        <div class="md:col-span-1 space-y-8">
+                            <div class="p-6 bg-white rounded-2xl shadow-lg flex items-start space-x-4 border-l-4 border-red-600">
+                                <div class="text-4xl text-red-600"><i class="fas fa-phone-volume"></i></div>
+                                <div>
+                                    <p class="text-lg font-bold text-gray-900">24/7 Emergency Line</p>
+                                    <p class="text-gray-600 break-words">9561829526 (9561-AMBULANCE)</p>
+                                </div>
+                            </div>
+                            <div class="p-6 bg-white rounded-2xl shadow-lg flex items-start space-x-4 border-l-4 border-blue-600">
+                                <div class="text-4xl text-blue-600"><i class="fas fa-envelope"></i></div>
+                                <div>
+                                    <p class="text-lg font-bold text-gray-900">General Inquiries</p>
+                                    <p class="text-gray-600 break-words">info@ambulance.com</p>
+                                </div>
+                            </div>
+                            <div class="p-6 bg-white rounded-2xl shadow-lg flex items-start space-x-4 border-l-4 border-yellow-500">
+                                <div class="text-4xl text-yellow-600"><i class="fas fa-map-marker-alt"></i></div>
+                                <div>
+                                    <p class="text-lg font-bold text-gray-900">Head Office</p>
+                                    <p class="text-gray-600 break-words">123 Medical St, Delhi - 110001</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contact Form (Booking) -->
+                        <div class="md:col-span-2 bg-white p-10 rounded-2xl shadow-2xl border-t-4 border-blue-600">
+                            <h3 class="text-3xl font-bold text-gray-800 mb-6">Send Us a Booking/Message</h3>
+                            
+                            <div id="contact-status-message" class="hidden p-4 mb-4 rounded-lg text-center font-medium"></div>
+
+                            <form id="contact-form">
+                                <div class="grid md:grid-cols-2 gap-6">
+                                    <input type="text" name="name" placeholder="Full Name" required class="p-4 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" disabled />
+                                    <input type="email" name="email" placeholder="Email Address" required class="p-4 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" disabled />
+                                    <input type="tel" name="phone" placeholder="Phone Number" required class="p-4 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" disabled />
+                                    <input type="text" name="subject" placeholder="Subject (e.g., Non-Emergency Booking)" required class="p-4 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" disabled />
+                                </div>
+                                <textarea rows="5" name="message" placeholder="Detailed Request (Date, Location, Patient Condition)" required class="w-full p-4 mt-6 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" disabled></textarea>
+                                <button type="submit" id="contact-submit-btn" class="mt-6 w-full py-4 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 transition transform hover:scale-[1.01] shadow-md disabled:bg-gray-400">
+                                    Please wait for authentication...
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- 5. HEALTH TUTOR SECTION -->
+        <!-- ============================================== -->
+        <section id="HealthTutor" class="main-section">
+            <div class="py-20 bg-green-50">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-5xl font-extrabold text-gray-900 text-center mb-12">AI Health Tutor</h2>
+                    <p class="text-xl text-center text-gray-600 mb-12">Get instant health advice and guidance from our AI-powered health assistant.</p>
+
+                    <div class="grid md:grid-cols-2 gap-12">
+                        <!-- Chat Interface -->
+                        <div class="bg-white p-8 rounded-2xl shadow-2xl border-t-4 border-green-600">
+                            <h3 class="text-3xl font-bold text-gray-800 mb-6">Health Chat</h3>
+                            <div id="chat-messages" class="h-96 overflow-y-auto mb-4 p-4 bg-gray-50 rounded-lg border">
+                                <div class="text-center text-gray-500">
+                                    <i class="fas fa-robot text-2xl mb-2"></i>
+                                    <p>Hello! I'm your AI Health Tutor. How can I help you today?</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-2">
+                                <input type="text" id="chat-input" placeholder="Ask me about health, symptoms, first aid..." class="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500">
+                                <button onclick="sendMessage()" class="px-6 py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="space-y-6">
+                            <div class="bg-white p-6 rounded-2xl shadow-xl border-t-4 border-blue-600">
+                                <h4 class="text-xl font-bold text-gray-800 mb-4">Quick Health Checks</h4>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <button onclick="quickQuery('symptoms')" class="p-4 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition">
+                                        <i class="fas fa-stethoscope text-2xl mb-2 block"></i>
+                                        Symptom Checker
+                                    </button>
+                                    <button onclick="quickQuery('first aid')" class="p-4 bg-red-50 text-red-700 rounded-lg hover:bg-red-100 transition">
+                                        <i class="fas fa-band-aid text-2xl mb-2 block"></i>
+                                        First Aid Guide
+                                    </button>
+                                    <button onclick="quickQuery('emergency')" class="p-4 bg-yellow-50 text-yellow-700 rounded-lg hover:bg-yellow-100 transition">
+                                        <i class="fas fa-exclamation-triangle text-2xl mb-2 block"></i>
+                                        Emergency Tips
+                                    </button>
+                                    <button onclick="quickQuery('prevention')" class="p-4 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition">
+                                        <i class="fas fa-shield-alt text-2xl mb-2 block"></i>
+                                        Health Prevention
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="bg-white p-6 rounded-2xl shadow-xl border-t-4 border-purple-600">
+                                <h4 class="text-xl font-bold text-gray-800 mb-4">Health Resources</h4>
+                                <ul class="space-y-3">
+                                    <li class="flex items-center text-gray-700">
+                                        <i class="fas fa-book-medical text-green-600 mr-3"></i>
+                                        <a href="#" class="hover:text-green-600">CPR Instructions</a>
+                                    </li>
+                                    <li class="flex items-center text-gray-700">
+                                        <i class="fas fa-heartbeat text-red-600 mr-3"></i>
+                                        <a href="#" class="hover:text-red-600">Heart Health Guide</a>
+                                    </li>
+                                    <li class="flex items-center text-gray-700">
+                                        <i class="fas fa-brain text-blue-600 mr-3"></i>
+                                        <a href="#" class="hover:text-blue-600">Mental Health Support</a>
+                                    </li>
+                                    <li class="flex items-center text-gray-700">
+                                        <i class="fas fa-utensils text-yellow-600 mr-3"></i>
+                                        <a href="#" class="hover:text-yellow-600">Nutrition Tips</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- 6. EMERGENCY SECTION -->
+        <!-- ============================================== -->
+        <section id="Emergency" class="main-section">
+            <div class="py-20 bg-red-50">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <div class="p-10 md:p-16 bg-red-700 text-white rounded-3xl shadow-2xl">
+                        <h2 class="text-5xl md:text-6xl font-extrabold mb-4">
+                            EMERGENCY LIFELINE
+                        </h2>
+                        <p class="text-xl md:text-3xl font-light mb-8">
+                            Do not hesitate. Call immediately for critical assistance.
+                        </p>
+
+                        <div class="flex justify-center mb-12">
+                            <button onclick="window.location.href = 'tel:1800-262852623'" class="w-auto py-4 px-8 text-3xl flex items-center justify-center font-extrabold text-white bg-red-600 hover:bg-red-800 rounded-xl transition duration-300 transform hover:scale-[1.05] shadow-xl shadow-red-500/50 uppercase tracking-wider border-4 border-yellow-300">
+                                <i class="fas fa-phone-alt mr-3 text-4xl"></i> 1800-AMBULANCE
+                            </button>
+                        </div>
+
+                        <div class="mt-12">
+                            <h3 class="text-3xl font-bold mb-6 text-yellow-300 flex items-center justify-center">
+                                <i class="fas fa-satellite-dish mr-3"></i> Live Tracking (Conceptual)
+                            </h3>
+                            <p class="text-lg text-red-100 max-w-2xl mx-auto">
+                                Once dispatched, you will receive a link to track your assigned ambulance in real-time, providing transparency and reducing anxiety during the waiting period.
+                            </p>
+                            <!-- Placeholder for Live Map -->
+                            <div class="mt-6 bg-gray-800 h-64 rounded-xl flex items-center justify-center shadow-inner border border-red-600">
+                                <p class="text-yellow-500 font-bold text-xl">LIVE MAP TRACKING INTERFACE HERE</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-8">
+                
+                <!-- Company Info -->
+                <div class="col-span-2 md:col-span-2">
+                    <a href="#Home" class="flex items-center space-x-2 mb-4 logo-link">
+                        <i class="fas fa-heartbeat text-red-600 text-3xl"></i>
+                        <span class="text-xl font-extrabold">LifeCare</span>
+                    </a>
+                    <p class="text-gray-400 text-sm">Rapid, professional, and compassionate emergency medical services. Operating 24/7/365.</p>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-4 text-red-400">Navigation</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#Services" class="nav-link text-gray-400 hover:text-red-300 transition">Services</a></li>
+                        <li><a href="#About" class="nav-link text-gray-400 hover:text-red-300 transition">About</a></li>
+                        <li><a href="#Contact" class="nav-link text-gray-400 hover:text-red-300 transition">Contact</a></li>
+                        <li><a href="#HealthTutor" class="nav-link text-gray-400 hover:text-red-300 transition">AI Health Tutor</a></li>
+                    </ul>
+                </div>
+
+                <!-- Features -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-4 text-blue-400">Features</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li>Online Booking</li>
+                        <li>Live GPS Tracking</li>
+                        <li>Secure Payments</li>
+                        <li>Health Blog</li>
+                    </ul>
+                </div>
+
+                <!-- Contact -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-4 text-yellow-400">Contact</h4>
+                    <p class="text-sm text-gray-400 mb-1">📞 1800-AMBULANCE</p>
+                    <p class="text-sm text-gray-400">📧 info@ambulance.com</p>
+                </div>
+
+            </div>
+
+            <div class="mt-10 pt-6 border-t border-gray-700 text-center">
+                <p class="text-sm text-gray-500">&copy; 2024 Ambulance.com | All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ============================================== -->
+    <!-- JAVASCRIPT & FIREBASE LOGIC -->
+    <!-- ============================================== -->
+    <script>
+        // Set global Firebase config and app ID
+        window.__firebase_config = JSON.stringify({
+            apiKey: "AIzaSyAY5J32XRDzx_hJ_gnEJXux1csnKd_uI4s",
+            authDomain: "abm-e90eb.firebaseapp.com",
+            projectId: "abm-e90eb",
+            storageBucket: "abm-e90eb.firebasestorage.app",
+            messagingSenderId: "261575323826",
+            appId: "1:261575323826:web:6731e08a9fab194cb019ab",
+            measurementId: "G-HDRMXXHLR5"
+        });
+        window.__app_id = 'abm-e90eb';
+    </script>
+    <script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-analytics.js";
+  import { getFirestore, collection, doc, setDoc, addDoc, onSnapshot, query, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+  import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Use global Firebase config
+  const firebaseConfig = JSON.parse(window.__firebase_config || '{}');
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+
+        let db, auth;
+        let currentUserId = null;
+        let currentAppId = window.__app_id || 'default-app-id';
+        let isAuthReady = false;
+
+        // Helper to construct the path for public data
+        const getPublicCollectionPath = (appId, collectionName) => 
+            `artifacts/${appId}/public/data/${collectionName}`;
+        
+        // --- UI Helper Functions ---
+
+        /** Shows a status message on the Contact form */
+        const showStatus = (message, type = 'info') => {
+            const statusDiv = document.getElementById('contact-status-message');
+            const submitBtn = document.getElementById('contact-submit-btn');
+            statusDiv.textContent = message;
+            statusDiv.className = 'p-4 mb-4 rounded-lg text-center font-medium';
+            statusDiv.classList.remove('hidden');
+
+            switch (type) {
+                case 'loading':
+                    statusDiv.classList.add('bg-yellow-100', 'text-yellow-700');
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Sending...';
+                    break;
+                case 'success':
+                    statusDiv.classList.add('bg-green-100', 'text-green-700');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Submit Inquiry / Request Booking';
+                    break;
+                case 'error':
+                    statusDiv.classList.add('bg-red-100', 'text-red-700');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Submit Inquiry / Request Booking';
+                    break;
+                default:
+                    statusDiv.classList.add('bg-blue-100', 'text-blue-700');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Submit Inquiry / Request Booking';
+            }
+            if (type !== 'loading') {
+                // Hide status after a few seconds unless it's an error
+                setTimeout(() => statusDiv.classList.add('hidden'), 7000);
+            }
+        };
+
+        /** Updates the status message for the database initialization button */
+        const updateSeedStatus = (message, type = 'info') => {
+            const statusP = document.getElementById('seed-db-status');
+            const button = document.getElementById('seed-db-btn');
+
+            statusP.textContent = message;
+            statusP.className = 'mt-2 text-sm font-medium';
+            button.disabled = (type === 'loading');
+
+            switch (type) {
+                case 'loading':
+                    statusP.classList.add('text-indigo-600');
+                    button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Initializing...';
+                    break;
+                case 'success':
+                    statusP.classList.add('text-green-600');
+                    button.innerHTML = '<i class="fas fa-check-circle mr-2"></i> Initialization Complete!';
+                    break;
+                case 'error':
+                    statusP.classList.add('text-red-600');
+                    button.innerHTML = '<i class="fas fa-exclamation-triangle mr-2"></i> Initialization Failed';
+                    break;
+                default:
+                    statusP.classList.add('text-gray-500');
+                    button.innerHTML = '<i class="fas fa-database mr-2"></i> Initialize Testimonials/Bookings (If Empty)';
+            }
+        };
+
+
+        /** Renders a single testimonial card */
+        const renderTestimonial = (t) => `
+            <div class="p-6 bg-blue-50 rounded-2xl shadow-lg border-t-4 border-blue-600">
+                <i class="fas fa-quote-left text-2xl text-blue-400 mb-3"></i>
+                <p class="italic text-gray-700">${t.quote}</p>
+                <p class="mt-4 font-semibold text-gray-900 text-right">
+                    — ${t.author} 
+                    <span class="text-xs text-gray-500 block">(${t.source || 'Verified Client'})</span>
+                </p>
+            </div>
+        `;
+
+        // --- Core Application Logic ---
+
+        window.showSection = (sectionId) => {
+            document.querySelectorAll('.main-section').forEach(section => {
+                section.style.display = 'none';
+            });
+            document.getElementById(sectionId).style.display = 'block';
+
+            // Update active link styling
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active-link');
+                if (link.getAttribute('href') === `#${sectionId}`) {
+                    link.classList.add('active-link');
+                }
+            });
+             // Hide mobile menu on navigation
+            document.getElementById('mobile-menu').classList.remove('max-h-96', 'opacity-100', 'py-2');
+            document.getElementById('mobile-menu-toggle').querySelector('i').className = 'fas fa-bars text-xl';
+
+            // Update URL hash for persistence
+            window.location.hash = sectionId;
+        };
+
+        const handleHashChange = () => {
+            const sectionId = window.location.hash.substring(1) || 'Home';
+            // Only show if the section exists
+            if (document.getElementById(sectionId)) {
+                showSection(sectionId);
+            } else {
+                showSection('Home');
+            }
+        };
+        
+        window.hideMobileMenu = () => {
+            document.getElementById('mobile-menu').classList.remove('max-h-96', 'opacity-100', 'py-2');
+            document.getElementById('mobile-menu-toggle').querySelector('i').className = 'fas fa-bars text-xl';
+        };
+
+        // --- Firebase Integration Functions ---
+
+        /** Initializes database collections with sample data (Testimonials and Bookings placeholder). */
+        window.seedDatabaseIfEmpty = async (buttonElement) => {
+            // Check for authenticated user/db instance
+            if (!db || !auth.currentUser) {
+                updateSeedStatus('Error: Not authenticated. Cannot write data. Please wait for the initial sign-in to complete.', 'error');
+                return;
+            }
+
+            const initialTestimonials = [
+                {
+                    id: "t1",
+                    author: "Priya K.",
+                    quote: "The response time was incredible! The paramedics were calm, highly professional, and provided life-saving care on the way to the hospital. Truly exceptional service.",
+                    source: "Critical Patient Family",
+                    timestamp: serverTimestamp()
+                },
+                {
+                    id: "t2",
+                    author: "Rohan S.",
+                    quote: "We used the non-emergency transport service for my father's discharge. The team was gentle, punctual, and made the process stress-free. Highly recommend for transfers.",
+                    source: "Inter-Facility Transfer",
+                    timestamp: serverTimestamp()
+                },
+                {
+                    id: "t3",
+                    author: "Sarah J.",
+                    quote: "Attended their CPR and First Aid training—it was fantastic. Engaging instructors and practical skills I feel confident using if needed. A valuable community resource.",
+                    source: "Training Attendee",
+                    timestamp: serverTimestamp()
+                }
+            ];
+
+            updateSeedStatus('Initializing database...', 'loading');
+
+            try {
+                // --- 1. Seed Testimonials Collection ---
+                const testimonialsColRef = collection(db, getPublicCollectionPath(currentAppId, 'testimonials'));
+                let count = 0;
+                
+                for (const testimonial of initialTestimonials) {
+                    const { id, ...data } = testimonial;
+                    // Use setDoc to ensure specific IDs are used, making it idempotent
+                    await setDoc(doc(testimonialsColRef, id), data, { merge: true });
+                    count++;
+                }
+
+                // --- 2. Set up Bookings Collection (Placeholder) ---
+                const bookingsColRef = collection(db, getPublicCollectionPath(currentAppId, 'bookings'));
+                
+                await setDoc(doc(bookingsColRef, 'example-booking'), {
+                    name: "Initialization Placeholder",
+                    email: "placeholder@ambulance.com",
+                    phone: "000-000-0000",
+                    subject: "Initial Data Setup Record",
+                    message: "This is a placeholder document to ensure the 'bookings' collection path is correctly established.",
+                    timestamp: serverTimestamp(),
+                    submitterId: currentUserId
+                }, { merge: true });
+                
+                updateSeedStatus(`Successfully added ${count} testimonials and created booking path.`, 'success');
+            } catch (error) {
+                console.error("Database initialization failed:", error);
+                updateSeedStatus(`Initialization failed: ${error.message}`, 'error');
+            }
+        };
+
+
+        const fetchTestimonials = () => {
+            if (!db || !auth.currentUser) {
+                 // Prevent fetching if not authenticated (needed for security rules)
+                 console.warn("Attempted to fetch testimonials before successful authentication. Skipping read.");
+                 document.getElementById('testimonials-container').innerHTML = `<div class="md:col-span-3 text-center py-10 text-red-500 border-2 border-dashed border-red-300 rounded-xl">Authentication required to load data (Permission Denied).</div>`;
+                 return;
+            }
+
+            const container = document.getElementById('testimonials-container');
+            // Show initial loading spinner
+            container.innerHTML = `<div class="md:col-span-3 text-center py-10 text-gray-500"><i class="fas fa-sync-alt fa-spin text-2xl mr-3"></i> Loading Testimonials...</div>`;
+
+            const testimonialsPath = getPublicCollectionPath(currentAppId, 'testimonials');
+            const testimonialsColRef = collection(db, testimonialsPath);
+            const q = query(testimonialsColRef);
+
+            // Real-time listener
+            onSnapshot(q, (snapshot) => {
+                const testimonials = snapshot.docs.map(doc => doc.data());
+                
+                let html = '';
+                if (testimonials.length > 0) {
+                    // Sort by timestamp if necessary (though client-side sort is often simpler than Firestore ordering)
+                    testimonials.sort((a, b) => (b.timestamp?.toMillis() || 0) - (a.timestamp?.toMillis() || 0));
+                    testimonials.forEach(t => { html += renderTestimonial(t); });
+
+                    // Hide initialization UI when data is present
+                    document.getElementById('seed-db-btn').style.display = 'none';
+                    document.getElementById('seed-db-status').style.display = 'none';
+
+                } else {
+                    html = `<div class="md:col-span-3 text-center py-10 text-gray-500 border-2 border-dashed border-gray-300 rounded-xl">No testimonials found. Click the button below to initialize the database.</div>`;
+                    
+                    // Show initialization UI when data is missing
+                    document.getElementById('seed-db-btn').style.display = 'inline-block';
+                    document.getElementById('seed-db-status').style.display = 'block';
+                    document.getElementById('seed-db-status').textContent = 'Database is currently empty. Click to load default data.';
+                }
+                container.innerHTML = html;
+            }, (error) => {
+                console.error("Error fetching testimonials:", error);
+                container.innerHTML = `<div class="md:col-span-3 text-center py-10 text-red-500 border-2 border-dashed border-red-300 rounded-xl">Error loading data. Check console.</div>`;
+            });
+        };
+        
+        const handleFormSubmission = async (e) => {
+            e.preventDefault();
+
+            if (!isAuthReady) {
+                showStatus('Error: Authentication not complete. Please wait.', 'error');
+                return;
+            }
+
+            if (!db) {
+                showStatus('Error: Database not initialized.', 'error');
+                return;
+            }
+
+            showStatus('Submitting your booking request...', 'loading');
+
+            const formData = new FormData(e.target);
+            const bookingData = {};
+            formData.forEach((value, key) => bookingData[key] = value);
+
+            try {
+                const bookingsPath = getPublicCollectionPath(currentAppId, 'bookings');
+                
+                await addDoc(collection(db, bookingsPath), {
+                    ...bookingData,
+                    timestamp: serverTimestamp(),
+                    submitterId: currentUserId,
+                    type: 'Non-Emergency Booking'
+                });
+
+                showStatus('Success! Your booking request has been successfully submitted.', 'success');
+                e.target.reset(); // Clear form
+            } catch (error) {
+                console.error("Error saving booking:", error);
+                showStatus(`Submission failed. Error: ${error.message}`, 'error');
+            }
+        };
+
+        // --- Initialization ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Mobile Menu Toggle Event
+            document.getElementById('mobile-menu-toggle').addEventListener('click', (e) => {
+                const menu = document.getElementById('mobile-menu');
+                const icon = e.currentTarget.querySelector('i');
+                const isOpened = menu.classList.contains('max-h-96');
+                
+                if (isOpened) {
+                    menu.classList.remove('max-h-96', 'opacity-100', 'py-2');
+                    icon.className = 'fas fa-bars text-xl';
+                } else {
+                    menu.classList.add('max-h-96', 'opacity-100', 'py-2');
+                    icon.className = 'fas fa-times text-xl';
+                }
+            });
+
+            // Navigation Links setup
+            document.querySelectorAll('.nav-link, .logo-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = e.currentTarget.getAttribute('href').substring(1);
+                    showSection(targetId);
+                });
+            });
+
+            // Contact Form Listener
+            document.getElementById('contact-form').addEventListener('submit', handleFormSubmission);
+
+            // Disable submit button until auth is ready
+            document.getElementById('contact-submit-btn').disabled = true;
+            document.getElementById('contact-submit-btn').textContent = 'Please wait for authentication...';
+            
+            // Initialize Firebase App and Services
+            try {
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+                
+                if (Object.keys(firebaseConfig).length === 0) {
+                    throw new Error("Firebase config not available.");
+                }
+                
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                currentAppId = appId;
+                document.getElementById('app-id-display').textContent = currentAppId;
+
+                // Authentication listener
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        currentUserId = user.uid;
+                        document.getElementById('user-id-display').textContent = currentUserId;
+                        isAuthReady = true;
+                        // Enable submit button and form inputs now that auth is ready
+                        document.getElementById('contact-submit-btn').disabled = false;
+                        document.getElementById('contact-submit-btn').textContent = 'Submit Inquiry / Request Booking';
+                        // Enable form inputs
+                        document.querySelectorAll('#contact-form input, #contact-form textarea').forEach(el => el.disabled = false);
+                        // Start real-time data fetching only after auth is ready
+                        fetchTestimonials();
+                    } else {
+                        // If user is not yet signed in (e.g., initial load)
+                        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+                        if (initialAuthToken) {
+                            try {
+                                await signInWithCustomToken(auth, initialAuthToken);
+                            } catch (error) {
+                                console.error("Error signing in with custom token:", error);
+                                // Fallback to anonymous sign-in if custom token fails
+                                try {
+                                    await signInAnonymously(auth);
+                                } catch (anonError) {
+                                    console.error("Error signing in anonymously:", anonError);
+                                    document.getElementById('user-id-display').textContent = `ERROR: Authentication failed. Please check Firebase settings.`;
+                                    document.getElementById('contact-submit-btn').textContent = 'Authentication Failed';
+                                    showStatus('Authentication failed. Please enable Anonymous Authentication in Firebase Console.', 'error');
+                                }
+                            }
+                        } else {
+                            // If token is not provided, sign in anonymously
+                            try {
+                                await signInAnonymously(auth);
+                            } catch (error) {
+                                console.error("Error signing in anonymously:", error);
+                                document.getElementById('user-id-display').textContent = `ERROR: Authentication failed. Please check Firebase settings.`;
+                                document.getElementById('contact-submit-btn').textContent = 'Authentication Failed';
+                                showStatus('Authentication failed. Please enable Anonymous Authentication in Firebase Console.', 'error');
+                            }
+                        }
+                    }
+                });
+
+                // Timeout for authentication
+                setTimeout(() => {
+                    if (!isAuthReady) {
+                        console.warn("Authentication timeout reached.");
+                        document.getElementById('user-id-display').textContent = `ERROR: Authentication timeout. Please check Firebase settings.`;
+                        document.getElementById('contact-submit-btn').textContent = 'Authentication Timeout';
+                        showStatus('Authentication timed out. Please enable Anonymous Authentication in Firebase Console.', 'error');
+                    }
+                }, 10000); // 10 seconds timeout
+
+            } catch (error) {
+                console.error("Firebase Initialization Error:", error);
+                document.getElementById('user-id-display').textContent = `ERROR: ${error.message}`;
+            }
+
+            // Handle initial view based on URL hash
+            window.addEventListener('hashchange', handleHashChange);
+            handleHashChange(); // Load initial section
+        });
+
+    </script>
+</body>
+</html>

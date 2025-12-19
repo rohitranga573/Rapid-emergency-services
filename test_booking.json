@@ -1,0 +1,8 @@
+{
+  "name": "John Doe",
+  "phone": "+91-9876543210",
+  "email": "john.doe@example.com",
+  "type": "EMERGENCY",
+  "subject": "Heart Attack Emergency",
+  "message": "Patient experiencing severe chest pain at Connaught Place, Delhi"
+}
